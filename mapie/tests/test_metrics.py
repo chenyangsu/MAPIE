@@ -776,7 +776,20 @@ def test_spiegelhalter_p_value_calibrated() -> None:
     uniform = generator.uniform(size=len(y_score))
     y_true = (uniform <= y_score).astype(float)
     ks_stat = spiegelhalter_p_value(y_true, y_score)
-    np.testing.assert_allclose(ks_stat, 0.174832, atol=1e-6)
+    np.testing.assert_allclose(ks_stat, 0.349664, atol=1e-6)
+
+
+def test_spiegelhalter_p_value_negative_statistic() -> None:
+    """
+    Test that Spiegelhalter's p-value is two-sided, so that
+    over-predicted risks (negative statistic) are detected.
+    """
+    y_true = np.zeros(100)
+    y_score = np.full(100, 0.4)
+    sp_stat = spiegelhalter_statistic(y_true, y_score)
+    sp_p_value = spiegelhalter_p_value(y_true, y_score)
+    np.testing.assert_allclose(sp_stat, -8.164966, atol=1e-6)
+    np.testing.assert_allclose(sp_p_value, 0.0, atol=1e-6)
 
 
 def test_regression_mwi_score() -> None:

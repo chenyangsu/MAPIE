@@ -880,7 +880,7 @@ def spiegelhalter_p_value(y_true: NDArray, y_score: NDArray) -> float:
     Compute Spiegelhalter statistic p-value.
     Deduced from the corresponding statistic and CDF,
     which is no more than the normal distribution.
-    It represents the probability of the observed statistic
+    It represents the two-sided probability of the observed statistic
     under the null hypothesis of perfect calibration.
 
     Parameters
@@ -911,7 +911,7 @@ def spiegelhalter_p_value(y_true: NDArray, y_score: NDArray) -> float:
     >>> y_score = np.array([0.8, 0.3, 0.5, 0.5, 0.7, 0.1])
     >>> sp_p_value = spiegelhalter_p_value(y_true, y_score)
     >>> print(np.round(sp_p_value, 4))
-    0.8486
+    0.3029
     """
     _check_arrays_length(y_true, y_score)
     _check_array_nan(y_true)
@@ -919,5 +919,5 @@ def spiegelhalter_p_value(y_true: NDArray, y_score: NDArray) -> float:
     _check_array_nan(y_score)
     _check_array_inf(y_score)
     sp_stat = spiegelhalter_statistic(y_true, y_score)
-    sp_p_value = 1 - scipy.stats.norm.cdf(sp_stat)
+    sp_p_value = 2 * scipy.stats.norm.sf(np.abs(sp_stat))
     return float(sp_p_value)
